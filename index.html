@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAK EDITZ — Visual Storyteller & Cinematic Video Editor</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            gold: '#f59e0b',
+                            amber: '#fbbf24',
+                            dark: '#050507',
+                            surface: '#0d0d12',
+                            card: '#121218',
+                            border: 'rgba(255, 255, 255, 0.08)',
+                            glow: 'rgba(245, 158, 11, 0.15)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        syne: ['Syne', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --accent: 245, 158, 11;
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(245, 158, 11, 0.4) #050507;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050507;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.35);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(245, 158, 11, 0.7);
+        }
+
+        body {
+            background-color: #050507;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            selection-background-color: #f59e0b;
+            selection-color: #000;
+        }
+
+        ::selection {
+            background: #f59e0b;
+            color: #000;
+        }
+
+        /* Ambient Glow & Background FX */
+        .cinematic-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0) 70%);
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .cinematic-vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 40%, rgba(5, 5, 7, 0.75) 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(13, 13, 18, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.008) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(245, 158, 11, 0.35);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.04) 0%, rgba(255, 255, 255, 0.02) 100%);
+            box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.12);
+        }
+
+        /* Film Grain Effect */
+        .film-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 6px;
+            background-color: #f59e0b;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.08s ease;
+        }
+
+        .cursor-follower {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 34px;
+            height: 34px;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        @media (max-width: 1024px) {
+            .cursor-dot, .cursor-follower {
+                display: none !important;
+            }
+        }
+
+        /* Infinite Marquee */
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .animate-marquee {
+            display: flex;
+            width: 200%;
+            animation: marquee 25s linear infinite;
+        }
+
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+
+        /* Video Scanlines */
+        .scanlines {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+        }
+
+        /* Pulse wave animation for live soundbar */
+        @keyframes soundbar {
+            0%, 100% { height: 4px; }
+            50% { height: 24px; }
+        }
+
+        .bar-1 { animation: soundbar 1.2s ease-in-out infinite 0.1s; }
+        .bar-2 { animation: soundbar 0.9s ease-in-out infinite 0.3s; }
+        .bar-3 { animation: soundbar 1.4s ease-in-out infinite 0.15s; }
+        .bar-4 { animation: soundbar 1.1s ease-in-out infinite 0.4s; }
+        .bar-5 { animation: soundbar 1.3s ease-in-out infinite 0.25s; }
+
+        /* Text Shimmer Effect */
+        .text-shimmer {
+            background: linear-gradient(90deg, #ffffff 0%, #f59e0b 50%, #ffffff 100%);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: textShine 6s linear infinite;
+        }
+
+        @keyframes textShine {
+            to { background-position: 200% center; }
+        }
+    </style>
+</head>
+<body class="bg-[#050507] text-white antialiased">
+
+    <!-- Film Grain Overlay -->
+    <div class="film-grain"></div>
+
+    <!-- Cinematic Vignette -->
+    <div class="cinematic-vignette"></div>
+
+    <!-- Custom Cursor -->
+    <div id="cursor-dot" class="cursor-dot"></div>
+    <div id="cursor-follower" class="cursor-follower"></div>
+
+    <!-- Canvas for Ambient Motion Particles -->
+    <canvas id="ambient-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-40"></canvas>
+
+    <!-- TOP PROGRESS BAR -->
+    <div id="scroll-progress" class="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-amber-500 via-amber-300 to-amber-500 z-50 w-0 transition-all duration-75"></div>
+
+    <!-- ============================================ -->
+    <!-- NAVIGATION BAR -->
+    <!-- ============================================ -->
+    <header id="main-nav" class="fixed top-0 left-0 w-full z-40 transition-all duration-500 py-5">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
+            
+            <!-- Logo -->
+            <a href="#hero" class="group flex items-center space-x-3 text-white tracking-widest relative z-50">
+                <span class="w-8 h-8 rounded bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-mono text-xs font-bold transition-all duration-300 group-hover:bg-amber-500 group-hover:text-black">
+                    <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
+                </span>
+                <span class="font-syne font-extrabold text-xl md:text-2xl tracking-tighter">
+                    FAK<span class="text-amber-500">.</span>EDITZ
+                </span>
+            </a>
+
+            <!-- Desktop Links -->
+            <nav class="hidden md:flex items-center space-x-1 glass-panel px-6 py-2.5 rounded-full border border-white/5 shadow-2xl">
+                <a href="#hero" class="nav-link text-xs font-mono tracking-wider uppercase text-gray-300 hover:text-amber-400 px-4 py-1.5 transition-colors duration-200">Home</a>
+                <a href="#about" class="nav-link text-xs font-mono tracking-wider uppercase text-gray-300 hover:text-amber-400 px-4 py-1.5 transition-colors duration-200">About</a>
+                <a href="#services" class="nav-link text-xs font-mono tracking-wider uppercase text-gray-300 hover:text-amber-400 px-4 py-1.5 transition-colors duration-200">Services</a>
+                <a href="#work" class="nav-link text-xs font-mono tracking-wider uppercase text-gray-300 hover:text-amber-400 px-4 py-1.5 transition-colors duration-200">Work</a>
+                <a href="#style" class="nav-link text-xs font-mono tracking-wider uppercase text-gray-300 hover:text-amber-400 px-4 py-1.5 transition-colors duration-200">Style</a>
+                <a href="#contact" class="nav-link text-xs font-mono tracking-wider uppercase text-gray-300 hover:text-amber-400 px-4 py-1.5 transition-colors duration-200">Contact</a>
+            </nav>
+
+            <!-- Nav Action & Status -->
+            <div class="hidden lg:flex items-center space-x-4">
+                <div class="flex items-center space-x-2 text-xs font-mono text-gray-400 bg-black/40 px-3 py-1.5 rounded-full border border-white/5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-[11px] text-gray-300">AVAIL FOR WORK</span>
+                </div>
+                <a href="#contact" class="relative group px-5 py-2.5 rounded-full bg-amber-500 text-black font-display font-bold text-xs uppercase tracking-wider overflow-hidden transition-all duration-300 hover:shadow-[0_0_20px_rgba(245,158,11,0.4)]">
+                    <span class="relative z-10 flex items-center space-x-1.5">
+                        <span>Book an Edit</span>
+                        <i class="fa-solid fa-arrow-right text-[10px] transform group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                    <span class="absolute inset-0 bg-white transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-out"></span>
+                </a>
+            </div>
+
+            <!-- Mobile Hamburger Button -->
+            <button id="mobile-toggle" aria-label="Toggle Navigation Menu" class="md:hidden w-10 h-10 rounded-full glass-panel flex items-center justify-center text-white focus:outline-none z-50">
+                <i class="fa-solid fa-bars-staggered text-sm transition-transform duration-300" id="menu-icon"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="mobile-menu" class="fixed inset-0 bg-[#050507]/95 backdrop-blur-2xl z-40 flex flex-col justify-center px-8 transition-all duration-500 opacity-0 pointer-events-none md:hidden">
+            <div class="space-y-6 text-center">
+                <p class="text-xs font-mono text-amber-500 tracking-widest uppercase">// NAVIGATION</p>
+                <div class="flex flex-col space-y-4 font-display text-2xl font-bold">
+                    <a href="#hero" class="mobile-link text-gray-300 hover:text-amber-400 transition-colors">01. HOME</a>
+                    <a href="#about" class="mobile-link text-gray-300 hover:text-amber-400 transition-colors">02. ABOUT</a>
+                    <a href="#services" class="mobile-link text-gray-300 hover:text-amber-400 transition-colors">03. SERVICES</a>
+                    <a href="#work" class="mobile-link text-gray-300 hover:text-amber-400 transition-colors">04. SELECTED WORK</a>
+                    <a href="#style" class="mobile-link text-gray-300 hover:text-amber-400 transition-colors">05. STYLE</a>
+                    <a href="#contact" class="mobile-link text-gray-300 hover:text-amber-400 transition-colors">06. CONTACT</a>
+                </div>
+                <div class="pt-8 border-t border-white/10 flex justify-center space-x-6 text-gray-400 text-lg">
+                    <a href="https://instagram.com" target="_blank" class="hover:text-amber-400"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://youtube.com" target="_blank" class="hover:text-amber-400"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="https://tiktok.com" target="_blank" class="hover:text-amber-400"><i class="fa-brands fa-tiktok"></i></a>
+                    <a href="https://x.com" target="_blank" class="hover:text-amber-400"><i class="fa-brands fa-x-twitter"></i></a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================ -->
+    <!-- HERO SECTION -->
+    <!-- ============================================ -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-6 md:px-12 overflow-hidden z-10">
+        
+        <!-- Ambient Radial Glows -->
+        <div class="cinematic-glow -top-32 -left-32"></div>
+        <div class="cinematic-glow -bottom-40 -right-40 bg-amber-600/10"></div>
+
+        <!-- Hero Background Grid Visual -->
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto w-full text-center relative z-20 flex flex-col items-center">
+            
+            <!-- Live Timecode / Studio Tag -->
+            <div class="inline-flex items-center space-x-3 px-4 py-2 rounded-full glass-panel border border-amber-500/20 mb-8 animate-fade-in">
+                <span class="flex h-2 w-2 relative">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                </span>
+                <span class="text-xs font-mono tracking-widest text-gray-300 uppercase">
+                    VIDEO EDITOR • CREATIVE EDITOR • VISUAL STORYTELLER
+                </span>
+            </div>
+
+            <!-- Main Headline -->
+            <h1 class="text-6xl sm:text-7xl md:text-9xl font-syne font-black tracking-tighter uppercase leading-none mb-6">
+                FAK <span class="text-transparent bg-clip-text bg-gradient-to-b from-white via-neutral-200 to-neutral-500">EDITZ</span>
+            </h1>
+
+            <!-- Subtitle -->
+            <h2 class="text-xl sm:text-2xl md:text-3xl font-display font-medium tracking-tight text-neutral-300 max-w-2xl mb-4">
+                TURNING MOMENTS INTO <span class="text-amber-400 font-bold underline decoration-amber-500/40 underline-offset-8">VISUALS.</span>
+            </h2>
+
+            <!-- Supporting Pitch -->
+            <p class="text-sm sm:text-base md:text-lg text-neutral-400 max-w-xl font-normal leading-relaxed mb-10">
+                Cinematic edits. Creative storytelling. Visuals that hit different. Crafting high-impact motion for artists, brands & creators worldwide.
+            </p>
+
+            <!-- CTA Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 w-full sm:w-auto">
+                <a href="#work" class="w-full sm:w-auto px-8 py-4 rounded-full bg-amber-500 text-black font-display font-bold text-xs uppercase tracking-widest flex items-center justify-center space-x-3 hover:bg-amber-400 transition-all duration-300 shadow-[0_0_30px_rgba(245,158,11,0.3)] hover:scale-105">
+                    <i class="fa-solid fa-play text-xs"></i>
+                    <span>VIEW MY WORK</span>
+                </a>
+                <a href="#contact" class="w-full sm:w-auto px-8 py-4 rounded-full glass-panel border border-white/10 text-white font-display font-semibold text-xs uppercase tracking-widest flex items-center justify-center space-x-3 hover:border-amber-400/50 hover:bg-white/5 transition-all duration-300 hover:scale-105">
+                    <i class="fa-solid fa-paper-plane text-xs text-amber-400"></i>
+                    <span>LET'S WORK TOGETHER</span>
+                </a>
+            </div>
+
+            <!-- Bottom Video Frame Mockup Preview Indicator -->
+            <div class="mt-16 w-full max-w-4xl relative rounded-2xl overflow-hidden glass-panel border border-white/10 p-2 shadow-2xl group">
+                <div class="relative w-full aspect-video md:aspect-[21/9] rounded-xl overflow-hidden bg-black flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1600&q=80" alt="Cinematic Hero Preview" class="w-full h-full object-cover opacity-60 group-hover:scale-105 group-hover:opacity-75 transition-all duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40"></div>
+                    
+                    <!-- Soundwave / REC Indicator overlay -->
+                    <div class="absolute top-4 left-4 flex items-center space-x-2 font-mono text-[11px] text-red-500 bg-black/60 px-3 py-1 rounded border border-red-500/20 backdrop-blur-md">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                        <span>REC [4K 60FPS]</span>
+                    </div>
+
+                    <div class="absolute top-4 right-4 font-mono text-[11px] text-gray-400 bg-black/60 px-3 py-1 rounded border border-white/10 backdrop-blur-md">
+                        <span id="hero-timecode">00:04:22:18</span>
+                    </div>
+
+                    <button onclick="openModal('featured')" class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-2xl hover:scale-110 transition-transform duration-300 z-10 group/btn">
+                        <i class="fa-solid fa-play text-lg ml-1 text-black"></i>
+                    </button>
+
+                    <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs font-mono text-gray-400">
+                        <div class="flex items-center space-x-1">
+                            <span class="w-1 bg-amber-500 bar-1 rounded"></span>
+                            <span class="w-1 bg-amber-500 bar-2 rounded"></span>
+                            <span class="w-1 bg-amber-500 bar-3 rounded"></span>
+                            <span class="w-1 bg-amber-500 bar-4 rounded"></span>
+                            <span class="w-1 bg-amber-500 bar-5 rounded"></span>
+                            <span class="ml-2 text-gray-300">AUDIO_SYNC // MASTERED</span>
+                        </div>
+                        <span class="text-amber-400 font-semibold tracking-wider">PREVIEW REEL 2026</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Scroll Indicator -->
+        <a href="#about" class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center text-gray-500 hover:text-amber-400 transition-colors">
+            <span class="text-[10px] font-mono tracking-widest uppercase mb-1">SCROLL</span>
+            <i class="fa-solid fa-chevron-down text-xs animate-bounce"></i>
+        </a>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- EDITING STYLE TICKER (MARQUEE) -->
+    <!-- ============================================ -->
+    <div class="border-y border-white/5 bg-[#08080c] py-4 overflow-hidden relative z-20">
+        <div class="animate-marquee whitespace-nowrap flex items-center text-xs sm:text-sm font-mono tracking-widest uppercase text-neutral-400">
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>CINEMATIC COLOR GRADING</span></span>
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>FAST-PACED RETENTION EDITS</span></span>
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>DYNAMIC SOUND DESIGN</span></span>
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>SEAMLESS VFX & 3D CAMERA TRACKING</span></span>
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>VIRAL SHORT FORM REELS</span></span>
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>EMOTIVE MOVIE NARRATIVES</span></span>
+            
+            <!-- Duplicate for seamless loop -->
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>CINEMATIC COLOR GRADING</span></span>
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>FAST-PACED RETENTION EDITS</span></span>
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>DYNAMIC SOUND DESIGN</span></span>
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>SEAMLESS VFX & 3D CAMERA TRACKING</span></span>
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>VIRAL SHORT FORM REELS</span></span>
+            <span class="mx-6 flex items-center space-x-3"><span class="text-amber-500">✦</span><span>EMOTIVE MOVIE NARRATIVES</span></span>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- ABOUT SECTION ("BEHIND THE EDIT") -->
+    <!-- ============================================ -->
+    <section id="about" class="py-24 md:py-32 px-6 md:px-12 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            
+            <!-- Section Header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
+                <div>
+                    <div class="flex items-center space-x-2 font-mono text-xs text-amber-500 uppercase tracking-widest mb-3">
+                        <span>// 01</span>
+                        <span>WHO I AM</span>
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-syne font-bold tracking-tight text-white uppercase">
+                        BEHIND THE <span class="text-neutral-500">EDIT</span>
+                    </h2>
+                </div>
+                <p class="font-mono text-xs text-neutral-400 max-w-xs md:text-right">
+                    PASSIONATE ABOUT RHYTHM, PACING & VISUAL EXCELLENCE.
+                </p>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                
+                <!-- Story Card -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-8 md:p-12 border border-white/10 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-8">
+                            <i class="fa-solid fa-scissors text-xl"></i>
+                        </div>
+                        <h3 class="text-2xl md:text-3xl font-display font-semibold mb-6 text-white leading-snug">
+                            Every frame is a canvas. Every beat is an opportunity to captivate.
+                        </h3>
+                        <p class="text-neutral-300 leading-relaxed font-normal mb-6">
+                            I am <strong class="text-white font-medium">FAK EDITZ</strong>, a dedicated video editor and visual storyteller crafting high-end cinematic edits, viral short-form media, gaming montage masterpieces, and emotional cinematic narratives.
+                        </p>
+                        <p class="text-neutral-400 leading-relaxed font-normal text-sm">
+                            With over 4+ years dissecting pacing, motion graphics, color psychology, and sound engineering, I don’t just cut clips together—I build immersive visual journeys that keep viewers glued to their screens from the first frame to the last.
+                        </p>
+                    </div>
+
+                    <!-- Software Tooling Tags -->
+                    <div class="pt-8 mt-8 border-t border-white/5">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-neutral-400 block mb-3">Core Weaponry:</span>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-md bg-white/5 border border-white/10 font-mono text-xs text-neutral-300 flex items-center gap-1.5"><i class="fa-solid fa-film text-amber-400"></i> Premiere Pro</span>
+                            <span class="px-3 py-1 rounded-md bg-white/5 border border-white/10 font-mono text-xs text-neutral-300 flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> After Effects</span>
+                            <span class="px-3 py-1 rounded-md bg-white/5 border border-white/10 font-mono text-xs text-neutral-300 flex items-center gap-1.5"><i class="fa-solid fa-palette text-amber-400"></i> DaVinci Resolve</span>
+                            <span class="px-3 py-1 rounded-md bg-white/5 border border-white/10 font-mono text-xs text-neutral-300 flex items-center gap-1.5"><i class="fa-solid fa-cube text-amber-400"></i> Blender 3D</span>
+                            <span class="px-3 py-1 rounded-md bg-white/5 border border-white/10 font-mono text-xs text-neutral-300 flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-400"></i> Boris FX & Mocha</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Animated Stats Column -->
+                <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                    
+                    <!-- Stat 1 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col justify-between border border-white/5 group">
+                        <span class="font-mono text-xs text-amber-400/80 uppercase tracking-widest">// EDITS COMPLETED</span>
+                        <div class="my-4">
+                            <div class="text-4xl md:text-5xl font-syne font-black text-white group-hover:text-amber-400 transition-colors">
+                                <span class="counter" data-target="100">0</span>+
+                            </div>
+                            <p class="text-xs text-neutral-400 font-sans mt-2">Crafted across diverse niches & genres</p>
+                        </div>
+                        <div class="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-500 w-4/5 rounded-full"></div>
+                        </div>
+                    </div>
+
+                    <!-- Stat 2 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col justify-between border border-white/5 group">
+                        <span class="font-mono text-xs text-amber-400/80 uppercase tracking-widest">// PROJECTS DELIVERED</span>
+                        <div class="my-4">
+                            <div class="text-4xl md:text-5xl font-syne font-black text-white group-hover:text-amber-400 transition-colors">
+                                <span class="counter" data-target="50">0</span>+
+                            </div>
+                            <p class="text-xs text-neutral-400 font-sans mt-2">High-retention commercial & creative edits</p>
+                        </div>
+                        <div class="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-500 w-3/4 rounded-full"></div>
+                        </div>
+                    </div>
+
+                    <!-- Stat 3 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col justify-between border border-white/5 group">
+                        <span class="font-mono text-xs text-amber-400/80 uppercase tracking-widest">// TOTAL VIEWS</span>
+                        <div class="my-4">
+                            <div class="text-4xl md:text-5xl font-syne font-black text-white group-hover:text-amber-400 transition-colors">
+                                <span class="counter" data-target="15">0</span>M+
+                            </div>
+                            <p class="text-xs text-neutral-400 font-sans mt-2">Organic reach on TikTok, Reels & YT</p>
+                        </div>
+                        <div class="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-500 w-full rounded-full"></div>
+                        </div>
+                    </div>
+
+                    <!-- Stat 4 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col justify-between border border-white/5 group bg-gradient-to-br from-amber-500/10 to-transparent">
+                        <span class="font-mono text-xs text-amber-400 uppercase tracking-widest">// SATISFACTION</span>
+                        <div class="my-4">
+                            <div class="text-4xl md:text-5xl font-syne font-black text-amber-400">
+                                <span class="counter" data-target="100">0</span>%
+                            </div>
+                            <p class="text-xs text-neutral-300 font-sans mt-2">Always on time, always improving</p>
+                        </div>
+                        <div class="flex items-center space-x-1 text-amber-400 text-xs">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SERVICES SECTION ("WHAT I CREATE") -->
+    <!-- ============================================ -->
+    <section id="services" class="py-24 md:py-32 px-6 md:px-12 bg-[#08080d] relative z-10 border-t border-white/5">
+        
+        <div class="cinematic-glow top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20"></div>
+
+        <div class="max-w-6xl mx-auto relative z-20">
+            
+            <!-- Section Header -->
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <div class="inline-flex items-center space-x-2 font-mono text-xs text-amber-500 uppercase tracking-widest mb-3">
+                    <span>// 02</span>
+                    <span>EXPERTISE & SERVICES</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-syne font-bold tracking-tight text-white uppercase mb-4">
+                    WHAT I <span class="text-amber-500">CREATE</span>
+                </h2>
+                <p class="text-neutral-400 text-sm md:text-base">
+                    Tailored editing solutions engineered to maximize engagement, visual fidelity, and emotional impact.
+                </p>
+            </div>
+
+            <!-- Service Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Service 1 -->
+                <div class="glass-card rounded-2xl p-8 flex flex-col justify-between group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 font-mono text-4xl font-extrabold text-white/5 group-hover:text-amber-500/10 transition-colors">01</div>
+                    <div>
+                        <div class="w-14 h-14 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-2xl mb-6 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-black transition-all duration-300">
+                            <i class="fa-solid fa-clapperboard"></i>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white mb-3 group-hover:text-amber-400 transition-colors">Cinematic Video Editing</h3>
+                        <p class="text-sm text-neutral-400 leading-relaxed mb-6">
+                            Deep color grading, cinematic LUTs, anamorphic framing, film grain, and narrative pacing that transforms raw footage into Hollywood-tier cinema.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 border-t border-white/5 pt-4 text-xs font-mono text-neutral-400">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Custom 4K Color Grading</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Audio Mastering & Ambience</li>
+                    </ul>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="glass-card rounded-2xl p-8 flex flex-col justify-between group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 font-mono text-4xl font-extrabold text-white/5 group-hover:text-amber-500/10 transition-colors">02</div>
+                    <div>
+                        <div class="w-14 h-14 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-2xl mb-6 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-black transition-all duration-300">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white mb-3 group-hover:text-amber-400 transition-colors">Short-Form / Reels / TikTok</h3>
+                        <p class="text-sm text-neutral-400 leading-relaxed mb-6">
+                            High-velocity retention editing with kinetic captions, sound effects, zoom pops, motion graphics, and visual hooks designed for viral algorithms.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 border-t border-white/5 pt-4 text-xs font-mono text-neutral-400">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Dynamic Kinetic Typography</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> First 3-Second Hook Strategy</li>
+                    </ul>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="glass-card rounded-2xl p-8 flex flex-col justify-between group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 font-mono text-4xl font-extrabold text-white/5 group-hover:text-amber-500/10 transition-colors">03</div>
+                    <div>
+                        <div class="w-14 h-14 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-2xl mb-6 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-black transition-all duration-300">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white mb-3 group-hover:text-amber-400 transition-colors">Gaming & AMV Edits</h3>
+                        <p class="text-sm text-neutral-400 leading-relaxed mb-6">
+                            Frame-perfect beat synching, velocity time-remapping, shake effects, glow outlines, and 3D camera transitions for Valorant, COD, and Anime edits.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 border-t border-white/5 pt-4 text-xs font-mono text-neutral-400">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Twixtor 60/120FPS Flow</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Impact Visual SFX & Glows</li>
+                    </ul>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="glass-card rounded-2xl p-8 flex flex-col justify-between group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 font-mono text-4xl font-extrabold text-white/5 group-hover:text-amber-500/10 transition-colors">04</div>
+                    <div>
+                        <div class="w-14 h-14 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-2xl mb-6 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-black transition-all duration-300">
+                            <i class="fa-solid fa-music"></i>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white mb-3 group-hover:text-amber-400 transition-colors">Music & Phonk Edits</h3>
+                        <p class="text-sm text-neutral-400 leading-relaxed mb-6">
+                            Dark aesthetic styling, drift/car phonk synchronization, bass-boosted visual pulses, and stylized VHS/glitch overlays tailored for audio visualizers.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 border-t border-white/5 pt-4 text-xs font-mono text-neutral-400">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Bass-Reactive Pulse FX</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Dark Cyberpunk Aesthetics</li>
+                    </ul>
+                </div>
+
+                <!-- Service 5 -->
+                <div class="glass-card rounded-2xl p-8 flex flex-col justify-between group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 font-mono text-4xl font-extrabold text-white/5 group-hover:text-amber-500/10 transition-colors">05</div>
+                    <div>
+                        <div class="w-14 h-14 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-2xl mb-6 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-black transition-all duration-300">
+                            <i class="fa-solid fa-heart-crack"></i>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white mb-3 group-hover:text-amber-400 transition-colors">Movie & Emotional Edits</h3>
+                        <p class="text-sm text-neutral-400 leading-relaxed mb-6">
+                            Deep, atmospheric character studies and film montages paired with orchestral audio, poetic quotes, and mood-setting pacing that evokes intense emotion.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 border-t border-white/5 pt-4 text-xs font-mono text-neutral-400">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Dialogue Isolation & Reverb</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Mood & Narrative Arching</li>
+                    </ul>
+                </div>
+
+                <!-- Service 6 -->
+                <div class="glass-card rounded-2xl p-8 flex flex-col justify-between group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 font-mono text-4xl font-extrabold text-white/5 group-hover:text-amber-500/10 transition-colors">06</div>
+                    <div>
+                        <div class="w-14 h-14 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-2xl mb-6 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-black transition-all duration-300">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white mb-3 group-hover:text-amber-400 transition-colors">Social Media & Brand Ads</h3>
+                        <p class="text-sm text-neutral-400 leading-relaxed mb-6">
+                            Clean product animations, sponsor integration overlays, high-converting commercial video promos, and YouTube vlog pacing optimized for watch time.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 border-t border-white/5 pt-4 text-xs font-mono text-neutral-400">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Conversion Pacing & Hook</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-400 text-[10px]"></i> Multi-Platform Aspect Ratios</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- FEATURED EDIT SHOWCASE -->
+    <!-- ============================================ -->
+    <section class="py-24 px-6 md:px-12 relative z-10 overflow-hidden bg-gradient-to-b from-[#08080d] to-[#050507]">
+        
+        <div class="cinematic-glow -top-20 right-0"></div>
+
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="glass-panel rounded-3xl border border-amber-500/20 p-8 md:p-14 relative overflow-hidden shadow-[0_0_50px_rgba(245,158,11,0.06)]">
+                
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-xs">
+                            <i class="fa-solid fa-crown text-[10px]"></i>
+                            <span>MASTERPIECE SPOTLIGHT</span>
+                        </div>
+                        <h3 class="text-3xl md:text-5xl font-syne font-bold text-white uppercase leading-tight">
+                            "CYBER CITY // 2099" CINEMATIC TRAILER
+                        </h3>
+                        <p class="text-neutral-300 text-sm md:text-base leading-relaxed">
+                            A showcase of raw technical editing: 3D camera projection mapping, custom foley sound design, neon chromatic grading, and hyper-synced beats.
+                        </p>
+
+                        <div class="space-y-3 font-mono text-xs text-neutral-400 border-l-2 border-amber-500 pl-4 py-1">
+                            <div><span class="text-white font-medium">Software:</span> After Effects + DaVinci + Mocha Pro</div>
+                            <div><span class="text-white font-medium">Timeline:</span> 84 Cuts • 42 Audio Tracks • 4K HDR</div>
+                            <div><span class="text-white font-medium">Rendered:</span> ProRes 422 HQ</div>
+                        </div>
+
+                        <div class="pt-2">
+                            <button onclick="openModal('cyber')" class="px-8 py-4 rounded-full bg-amber-500 text-black font-display font-bold text-xs uppercase tracking-widest flex items-center space-x-3 hover:bg-amber-400 transition-all duration-300 shadow-xl group">
+                                <i class="fa-solid fa-play text-xs group-hover:scale-125 transition-transform"></i>
+                                <span>WATCH FULL EDIT</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Video Container with Holographic Border -->
+                    <div class="lg:col-span-7 relative group cursor-pointer" onclick="openModal('cyber')">
+                        <div class="relative rounded-2xl overflow-hidden aspect-video border border-white/10 shadow-2xl bg-black">
+                            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=80" alt="Cyber City Edit" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-80">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                            
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="w-20 h-20 rounded-full bg-amber-500/90 text-black flex items-center justify-center shadow-[0_0_40px_rgba(245,158,11,0.6)] group-hover:scale-110 group-hover:bg-amber-400 transition-all duration-300">
+                                    <i class="fa-solid fa-play text-2xl ml-1"></i>
+                                </div>
+                            </div>
+
+                            <div class="absolute top-4 right-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded text-xs font-mono text-amber-400 border border-white/10">
+                                4K RESOLUTION
+                            </div>
+                            
+                            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs font-mono text-gray-300">
+                                <span>CYBERPUNK_TEASER_V4.mp4</span>
+                                <span>01:42</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PORTFOLIO / SELECTED WORK -->
+    <!-- ============================================ -->
+    <section id="work" class="py-24 md:py-32 px-6 md:px-12 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            
+            <!-- Section Header & Filter Controls -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div>
+                    <div class="flex items-center space-x-2 font-mono text-xs text-amber-500 uppercase tracking-widest mb-3">
+                        <span>// 03</span>
+                        <span>PORTFOLIO</span>
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-syne font-bold tracking-tight text-white uppercase">
+                        SELECTED <span class="text-neutral-500">WORK</span>
+                    </h2>
+                </div>
+
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl glass-panel border border-white/5" id="portfolio-filters">
+                    <button class="filter-btn active px-4 py-2 rounded-xl text-xs font-mono uppercase tracking-wider text-black bg-amber-500 transition-all" data-filter="all">All Edits</button>
+                    <button class="filter-btn px-4 py-2 rounded-xl text-xs font-mono uppercase tracking-wider text-neutral-400 hover:text-white transition-all" data-filter="cinematic">Cinematic</button>
+                    <button class="filter-btn px-4 py-2 rounded-xl text-xs font-mono uppercase tracking-wider text-neutral-400 hover:text-white transition-all" data-filter="reels">Short-Form</button>
+                    <button class="filter-btn px-4 py-2 rounded-xl text-xs font-mono uppercase tracking-wider text-neutral-400 hover:text-white transition-all" data-filter="gaming">Gaming</button>
+                    <button class="filter-btn px-4 py-2 rounded-xl text-xs font-mono uppercase tracking-wider text-neutral-400 hover:text-white transition-all" data-filter="music">Phonk / AMV</button>
+                </div>
+            </div>
+
+            <!-- Portfolio Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="portfolio-grid">
+                
+                <!-- Project 1 -->
+                <div class="project-card group glass-panel rounded-2xl overflow-hidden border border-white/5 hover:border-amber-500/40 transition-all duration-500 cursor-pointer" data-category="cinematic" onclick="openModal('interstellar')">
+                    <div class="relative aspect-[16/10] overflow-hidden bg-black">
+                        <img src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=800&q=80" alt="Cosmic Odyssey" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-75">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+                        <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-[10px] font-mono text-amber-400 border border-white/10">CINEMATIC</span>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div class="w-14 h-14 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
+                                <i class="fa-solid fa-play text-sm ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between text-xs font-mono text-neutral-400 mb-2">
+                            <span>SPACE & SCI-FI EDIT</span>
+                            <span>4K • 60 FPS</span>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white group-hover:text-amber-400 transition-colors mb-2">
+                            COSMIC ODYSSEY: BEYOND
+                        </h3>
+                        <p class="text-xs text-neutral-400 leading-relaxed mb-4">
+                            Cinematic deep space journey with slow anamorphic color science, Hans Zimmer score mapping, and voiceover pacing.
+                        </p>
+                        <div class="flex items-center text-xs font-mono text-amber-400 group-hover:translate-x-1 transition-transform">
+                            <span>VIEW PROJECT</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] ml-1.5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="project-card group glass-panel rounded-2xl overflow-hidden border border-white/5 hover:border-amber-500/40 transition-all duration-500 cursor-pointer" data-category="reels" onclick="openModal('gym')">
+                    <div class="relative aspect-[16/10] overflow-hidden bg-black">
+                        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80" alt="Gym Motivation Reel" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-75">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+                        <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-[10px] font-mono text-emerald-400 border border-white/10">SHORT-FORM</span>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div class="w-14 h-14 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
+                                <i class="fa-solid fa-play text-sm ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between text-xs font-mono text-neutral-400 mb-2">
+                            <span>VIRAL REEL</span>
+                            <span>2.4M VIEWS</span>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white group-hover:text-amber-400 transition-colors mb-2">
+                            RELENTLESS MOTIVATION
+                        </h3>
+                        <p class="text-xs text-neutral-400 leading-relaxed mb-4">
+                            Aggressive pacing, impact zooms, hard cut sound design, and custom 3D glowing kinetic captions.
+                        </p>
+                        <div class="flex items-center text-xs font-mono text-amber-400 group-hover:translate-x-1 transition-transform">
+                            <span>VIEW PROJECT</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] ml-1.5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="project-card group glass-panel rounded-2xl overflow-hidden border border-white/5 hover:border-amber-500/40 transition-all duration-500 cursor-pointer" data-category="gaming" onclick="openModal('valorant')">
+                    <div class="relative aspect-[16/10] overflow-hidden bg-black">
+                        <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80" alt="Valorant Montage" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-75">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+                        <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-[10px] font-mono text-indigo-400 border border-white/10">GAMING</span>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div class="w-14 h-14 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
+                                <i class="fa-solid fa-play text-sm ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between text-xs font-mono text-neutral-400 mb-2">
+                            <span>VALORANT EDIT</span>
+                            <span>PRO MONTAGE</span>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white group-hover:text-amber-400 transition-colors mb-2">
+                            VANDAL FLOW // CLUTCH
+                        </h3>
+                        <p class="text-xs text-neutral-400 leading-relaxed mb-4">
+                            Velocity curve sync, screen pumps on every shot, custom 3D saber effects, and sound frequency isolations.
+                        </p>
+                        <div class="flex items-center text-xs font-mono text-amber-400 group-hover:translate-x-1 transition-transform">
+                            <span>VIEW PROJECT</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] ml-1.5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="project-card group glass-panel rounded-2xl overflow-hidden border border-white/5 hover:border-amber-500/40 transition-all duration-500 cursor-pointer" data-category="music" onclick="openModal('drift')">
+                    <div class="relative aspect-[16/10] overflow-hidden bg-black">
+                        <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Drift Phonk Edit" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-75">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+                        <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-[10px] font-mono text-rose-400 border border-white/10">PHONK</span>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div class="w-14 h-14 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
+                                <i class="fa-solid fa-play text-sm ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between text-xs font-mono text-neutral-400 mb-2">
+                            <span>JDM CAR EDIT</span>
+                            <span>PHONK SYNC</span>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white group-hover:text-amber-400 transition-colors mb-2">
+                            MIDNIGHT TOKYO DRIFT
+                        </h3>
+                        <p class="text-xs text-neutral-400 leading-relaxed mb-4">
+                            Heavy bass rumble shake, CRT monitor glitch passes, slow-mo tire smoke, and custom JDM neon aesthetic.
+                        </p>
+                        <div class="flex items-center text-xs font-mono text-amber-400 group-hover:translate-x-1 transition-transform">
+                            <span>VIEW PROJECT</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] ml-1.5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 5 -->
+                <div class="project-card group glass-panel rounded-2xl overflow-hidden border border-white/5 hover:border-amber-500/40 transition-all duration-500 cursor-pointer" data-category="cinematic" onclick="openModal('oppenheimer')">
+                    <div class="relative aspect-[16/10] overflow-hidden bg-black">
+                        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80" alt="Movie Edit" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-75">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+                        <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-[10px] font-mono text-amber-400 border border-white/10">EMOTIONAL</span>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div class="w-14 h-14 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
+                                <i class="fa-solid fa-play text-sm ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between text-xs font-mono text-neutral-400 mb-2">
+                            <span>FILM STUDY</span>
+                            <span>SOUNDTRACK EDIT</span>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white group-hover:text-amber-400 transition-colors mb-2">
+                            NOW I AM BECOME DEATH
+                        </h3>
+                        <p class="text-xs text-neutral-400 leading-relaxed mb-4">
+                            Atmospheric historical film breakdown with dramatic silence cutaways, explosive bass impacts, and sepia grain.
+                        </p>
+                        <div class="flex items-center text-xs font-mono text-amber-400 group-hover:translate-x-1 transition-transform">
+                            <span>VIEW PROJECT</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] ml-1.5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 6 -->
+                <div class="project-card group glass-panel rounded-2xl overflow-hidden border border-white/5 hover:border-amber-500/40 transition-all duration-500 cursor-pointer" data-category="reels" onclick="openModal('travel')">
+                    <div class="relative aspect-[16/10] overflow-hidden bg-black">
+                        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" alt="Travel Promo" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-75">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+                        <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-[10px] font-mono text-emerald-400 border border-white/10">SHORT-FORM</span>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div class="w-14 h-14 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
+                                <i class="fa-solid fa-play text-sm ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between text-xs font-mono text-neutral-400 mb-2">
+                            <span>TRAVEL EDIT</span>
+                            <span>COLOR GRADED</span>
+                        </div>
+                        <h3 class="text-xl font-display font-bold text-white group-hover:text-amber-400 transition-colors mb-2">
+                            TROPICAL PARADISE // BALI
+                        </h3>
+                        <p class="text-xs text-neutral-400 leading-relaxed mb-4">
+                            Seamless whip transitions, drone speed ramps, rich teal-orange balance, and ambient nature sound design.
+                        </p>
+                        <div class="flex items-center text-xs font-mono text-amber-400 group-hover:translate-x-1 transition-transform">
+                            <span>VIEW PROJECT</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] ml-1.5"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- EDITING STYLE SECTION ("MY STYLE") -->
+    <!-- ============================================ -->
+    <section id="style" class="py-24 md:py-32 px-6 md:px-12 bg-[#08080d] border-y border-white/5 relative z-10 overflow-hidden">
+        
+        <div class="cinematic-glow -bottom-32 -left-32"></div>
+
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <div class="inline-flex items-center space-x-2 font-mono text-xs text-amber-500 uppercase tracking-widest mb-3">
+                    <span>// 04</span>
+                    <span>CREATIVE DNA</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-syne font-bold tracking-tight text-white uppercase mb-4">
+                    MY <span class="text-amber-500">STYLE</span>
+                </h2>
+                <p class="text-neutral-400 text-sm md:text-base">
+                    The distinct visual ingredients that make every FAK EDITZ project stand out from the noise.
+                </p>
+            </div>
+
+            <!-- Dynamic Animated Style Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                
+                <div class="glass-panel rounded-2xl p-6 text-center border border-white/5 hover:border-amber-500/50 hover:bg-amber-500/5 transition-all duration-300 group">
+                    <span class="text-2xl mb-3 block group-hover:scale-125 transition-transform">🎬</span>
+                    <h3 class="font-syne font-bold text-sm text-white group-hover:text-amber-400 tracking-wider uppercase">CINEMATIC</h3>
+                    <p class="text-[11px] font-mono text-neutral-400 mt-1">Luts & Tone Curves</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 text-center border border-white/5 hover:border-amber-500/50 hover:bg-amber-500/5 transition-all duration-300 group">
+                    <span class="text-2xl mb-3 block group-hover:scale-125 transition-transform">🌑</span>
+                    <h3 class="font-syne font-bold text-sm text-white group-hover:text-amber-400 tracking-wider uppercase">DARK MOOD</h3>
+                    <p class="text-[11px] font-mono text-neutral-400 mt-1">High Contrast Film</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 text-center border border-white/5 hover:border-amber-500/50 hover:bg-amber-500/5 transition-all duration-300 group">
+                    <span class="text-2xl mb-3 block group-hover:scale-125 transition-transform">⚡</span>
+                    <h3 class="font-syne font-bold text-sm text-white group-hover:text-amber-400 tracking-wider uppercase">FAST-PACED</h3>
+                    <p class="text-[11px] font-mono text-neutral-400 mt-1">Velocity Time Curves</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 text-center border border-white/5 hover:border-amber-500/50 hover:bg-amber-500/5 transition-all duration-300 group">
+                    <span class="text-2xl mb-3 block group-hover:scale-125 transition-transform">🎭</span>
+                    <h3 class="font-syne font-bold text-sm text-white group-hover:text-amber-400 tracking-wider uppercase">EMOTIONAL</h3>
+                    <p class="text-[11px] font-mono text-neutral-400 mt-1">Narrative Pacing</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 text-center border border-white/5 hover:border-amber-500/50 hover:bg-amber-500/5 transition-all duration-300 group">
+                    <span class="text-2xl mb-3 block group-hover:scale-125 transition-transform">🎧</span>
+                    <h3 class="font-syne font-bold text-sm text-white group-hover:text-amber-400 tracking-wider uppercase">SOUND-FIRST</h3>
+                    <p class="text-[11px] font-mono text-neutral-400 mt-1">Layered Foley SFX</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 text-center border border-white/5 hover:border-amber-500/50 hover:bg-amber-500/5 transition-all duration-300 group">
+                    <span class="text-2xl mb-3 block group-hover:scale-125 transition-transform">✨</span>
+                    <h3 class="font-syne font-bold text-sm text-white group-hover:text-amber-400 tracking-wider uppercase">SEAMLESS</h3>
+                    <p class="text-[11px] font-mono text-neutral-400 mt-1">Invisible Cuts & VFX</p>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SOCIAL MEDIA SECTION ("FOLLOW THE EDITS") -->
+    <!-- ============================================ -->
+    <section class="py-24 px-6 md:px-12 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <div class="inline-flex items-center space-x-2 font-mono text-xs text-amber-500 uppercase tracking-widest mb-3">
+                    <span>// 05</span>
+                    <span>ONLINE CHANNELS</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-syne font-bold tracking-tight text-white uppercase mb-4">
+                    FOLLOW THE <span class="text-neutral-500">EDITS</span>
+                </h2>
+                <p class="text-neutral-400 text-sm md:text-base">
+                    Join my creative community across social media platforms for daily tutorials, clips, and project breakdowns.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Instagram -->
+                <a href="https://instagram.com" target="_blank" class="glass-panel rounded-2xl p-8 border border-white/5 hover:border-rose-500/40 hover:bg-rose-500/5 transition-all duration-300 flex flex-col justify-between group">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center text-white text-xl">
+                            <i class="fa-brands fa-instagram"></i>
+                        </div>
+                        <span class="font-mono text-xs text-neutral-400 group-hover:text-white">@FAK_EDITZ</span>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-syne font-bold text-white mb-1">INSTAGRAM</h3>
+                        <p class="text-xs text-neutral-400 mb-4">Behind-the-scenes timelines, color-grade breakdowns & quick tips.</p>
+                        <div class="flex items-center text-xs font-mono text-rose-400 group-hover:translate-x-1 transition-transform">
+                            <span>FOLLOW PROFILE</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] ml-1.5"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- YouTube -->
+                <a href="https://youtube.com" target="_blank" class="glass-panel rounded-2xl p-8 border border-white/5 hover:border-red-500/40 hover:bg-red-500/5 transition-all duration-300 flex flex-col justify-between group">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-red-600 flex items-center justify-center text-white text-xl">
+                            <i class="fa-brands fa-youtube"></i>
+                        </div>
+                        <span class="font-mono text-xs text-neutral-400 group-hover:text-white">FAK EDITZ</span>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-syne font-bold text-white mb-1">YOUTUBE</h3>
+                        <p class="text-xs text-neutral-400 mb-4">Full 4K edits, AMVs, gaming montage showcases & project files.</p>
+                        <div class="flex items-center text-xs font-mono text-red-400 group-hover:translate-x-1 transition-transform">
+                            <span>SUBSCRIBE CHANNEL</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] ml-1.5"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- TikTok -->
+                <a href="https://tiktok.com" target="_blank" class="glass-panel rounded-2xl p-8 border border-white/5 hover:border-cyan-500/40 hover:bg-cyan-500/5 transition-all duration-300 flex flex-col justify-between group">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-black border border-white/20 flex items-center justify-center text-cyan-400 text-xl">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </div>
+                        <span class="font-mono text-xs text-neutral-400 group-hover:text-white">@FAKEDITZ</span>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-syne font-bold text-white mb-1">TIKTOK</h3>
+                        <p class="text-xs text-neutral-400 mb-4">Viral velocity edits, audio trends & fast-paced motion graphics.</p>
+                        <div class="flex items-center text-xs font-mono text-cyan-400 group-hover:translate-x-1 transition-transform">
+                            <span>JOIN TIKTOK</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] ml-1.5"></i>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- CONTACT SECTION -->
+    <!-- ============================================ -->
+    <section id="contact" class="py-24 md:py-32 px-6 md:px-12 bg-[#08080d] border-t border-white/5 relative z-10">
+        
+        <div class="cinematic-glow -top-40 left-1/2 -translate-x-1/2"></div>
+
+        <div class="max-w-4xl mx-auto relative z-20">
+            
+            <div class="text-center mb-12">
+                <div class="inline-flex items-center space-x-2 font-mono text-xs text-amber-500 uppercase tracking-widest mb-3">
+                    <span>// 06</span>
+                    <span>START A PROJECT</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-syne font-bold tracking-tight text-white uppercase mb-4">
+                    LET'S CREATE <span class="text-amber-500">SOMETHING DIFFERENT.</span>
+                </h2>
+                <p class="text-neutral-400 text-sm md:text-base max-w-xl mx-auto">
+                    Available for creative commissions, brand commercials, YouTube channels & remote video editing collaborations.
+                </p>
+            </div>
+
+            <!-- Contact Form Card -->
+            <div class="glass-panel rounded-3xl p-8 md:p-12 border border-white/10 shadow-2xl">
+                
+                <form id="contact-form" onsubmit="handleFormSubmit(event)" class="space-y-6">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-2">Your Name</label>
+                            <input type="text" required placeholder="e.g. Alex Morgan" class="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder-neutral-600 text-sm focus:outline-none focus:border-amber-500 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-2">Email Address</label>
+                            <input type="email" required placeholder="alex@studio.com" class="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder-neutral-600 text-sm focus:outline-none focus:border-amber-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-2">Project Type</label>
+                            <select class="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3.5 text-white text-sm focus:outline-none focus:border-amber-500 transition-colors cursor-pointer">
+                                <option value="cinematic" class="bg-neutral-900">Cinematic Trailer / Film Edit</option>
+                                <option value="reels" class="bg-neutral-900">Short-Form / Reels / TikTok Package</option>
+                                <option value="gaming" class="bg-neutral-900">Gaming Montage / AMV</option>
+                                <option value="music" class="bg-neutral-900">Music Video / Phonk Visualizer</option>
+                                <option value="commercial" class="bg-neutral-900">Brand Commercial / Social Promo</option>
+                                <option value="other" class="bg-neutral-900">Custom Collaborative Project</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-2">Estimated Budget (USD)</label>
+                            <select class="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3.5 text-white text-sm focus:outline-none focus:border-amber-500 transition-colors cursor-pointer">
+                                <option value="under500" class="bg-neutral-900">$200 - $500</option>
+                                <option value="500-1500" class="bg-neutral-900" selected>$500 - $1,500</option>
+                                <option value="1500-3000" class="bg-neutral-900">$1,500 - $3,000</option>
+                                <option value="enterprise" class="bg-neutral-900">$3,000+ (Long Term Retainer)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-2">Project Vision & Details</label>
+                        <textarea rows="4" required placeholder="Tell me about your footage, references, deadline, and desired emotional tone..." class="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder-neutral-600 text-sm focus:outline-none focus:border-amber-500 transition-colors resize-none"></textarea>
+                    </div>
+
+                    <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center space-x-2 text-xs font-mono text-neutral-400">
+                            <i class="fa-solid fa-lock text-amber-500"></i>
+                            <span>NDA & confidentiality guaranteed</span>
+                        </div>
+
+                        <button type="submit" id="submit-btn" class="w-full sm:w-auto px-10 py-4 rounded-full bg-amber-500 text-black font-display font-bold text-xs uppercase tracking-widest flex items-center justify-center space-x-3 hover:bg-amber-400 transition-all duration-300 shadow-[0_0_25px_rgba(245,158,11,0.3)]">
+                            <span>SEND PROJECT INQUIRY</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- FOOTER -->
+    <!-- ============================================ -->
+    <footer class="py-12 px-6 md:px-12 bg-[#050507] border-t border-white/5 relative z-10">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            
+            <div class="flex flex-col items-center md:items-start">
+                <a href="#hero" class="font-syne font-black text-xl tracking-tighter text-white">
+                    FAK<span class="text-amber-500">.</span>EDITZ
+                </a>
+                <p class="text-xs text-neutral-500 font-mono mt-1">
+                    Visual Storyteller • Cinematic Video Editor
+                </p>
+            </div>
+
+            <div class="text-xs font-mono text-neutral-500 text-center">
+                © 2026 <span class="text-neutral-300">FAK EDITZ</span>. All Rights Reserved. Crafted for High-End Motion.
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <a href="https://instagram.com" target="_blank" class="w-9 h-9 rounded-full glass-panel flex items-center justify-center text-neutral-400 hover:text-amber-400 hover:border-amber-500/50 transition-all">
+                    <i class="fa-brands fa-instagram text-xs"></i>
+                </a>
+                <a href="https://youtube.com" target="_blank" class="w-9 h-9 rounded-full glass-panel flex items-center justify-center text-neutral-400 hover:text-amber-400 hover:border-amber-500/50 transition-all">
+                    <i class="fa-brands fa-youtube text-xs"></i>
+                </a>
+                <a href="https://tiktok.com" target="_blank" class="w-9 h-9 rounded-full glass-panel flex items-center justify-center text-neutral-400 hover:text-amber-400 hover:border-amber-500/50 transition-all">
+                    <i class="fa-brands fa-tiktok text-xs"></i>
+                </a>
+                <a href="#hero" class="w-9 h-9 rounded-full glass-panel flex items-center justify-center text-neutral-400 hover:text-amber-400 hover:border-amber-500/50 transition-all ml-2" title="Back to Top">
+                    <i class="fa-solid fa-arrow-up text-xs"></i>
+                </a>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- ============================================ -->
+    <!-- INTERACTIVE VIDEO MODAL -->
+    <!-- ============================================ -->
+    <div id="project-modal" class="fixed inset-0 bg-black/90 backdrop-blur-2xl z-50 flex items-center justify-center p-4 md:p-8 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="relative w-full max-w-5xl glass-panel rounded-3xl border border-white/10 overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-black/40">
+                <div class="flex items-center space-x-3">
+                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                    <span id="modal-title" class="font-syne font-bold text-sm text-white ml-2">PROJECT PREVIEW</span>
+                </div>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-neutral-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Modal Video Player Screen -->
+            <div class="relative aspect-video bg-black flex items-center justify-center overflow-hidden">
+                <img id="modal-image" src="" alt="Project Visual" class="w-full h-full object-cover">
+                <div class="absolute inset-0 scanlines opacity-50"></div>
+                
+                <!-- Simulated Player Controls Overlay -->
+                <div class="absolute inset-0 flex flex-col justify-between p-6 bg-gradient-to-t from-black/90 via-transparent to-black/30">
+                    
+                    <div class="flex justify-between items-center text-xs font-mono text-gray-300">
+                        <span id="modal-badge" class="bg-amber-500 text-black px-2.5 py-0.5 rounded font-bold">4K CINEMATIC</span>
+                        <span class="bg-black/60 px-2 py-1 rounded">FAK ENGINE // PRORES 422</span>
+                    </div>
+
+                    <div class="flex items-center justify-center">
+                        <div class="w-16 h-16 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-[0_0_30px_rgba(245,158,11,0.6)] animate-pulse cursor-pointer">
+                            <i class="fa-solid fa-play text-xl ml-1"></i>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Scrub -->
+                    <div>
+                        <div class="w-full h-1.5 bg-white/20 rounded-full mb-3 cursor-pointer overflow-hidden">
+                            <div class="h-full bg-amber-500 w-1/3 rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-xs font-mono text-neutral-300">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-pause cursor-pointer hover:text-amber-400"></i>
+                                <i class="fa-solid fa-volume-high cursor-pointer hover:text-amber-400"></i>
+                                <span>00:48 / 02:15</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="text-amber-400">1080p 60fps</span>
+                                <i class="fa-solid fa-expand cursor-pointer hover:text-amber-400"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Modal Meta Info Footer -->
+            <div class="p-6 bg-[#0c0c12] border-t border-white/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h4 id="modal-heading" class="text-lg font-display font-bold text-white mb-1">Project Name</h4>
+                    <p id="modal-desc" class="text-xs text-neutral-400 max-w-xl">Project description details.</p>
+                </div>
+                <a href="#contact" onclick="closeModal()" class="px-6 py-2.5 rounded-full bg-amber-500 text-black font-mono font-bold text-xs uppercase tracking-wider hover:bg-amber-400 transition-colors shrink-0">
+                    Request Similar Edit
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Toast Notification for Form Submit -->
+    <div id="toast" class="fixed bottom-8 right-8 glass-panel border border-emerald-500/40 px-6 py-4 rounded-2xl shadow-2xl flex items-center space-x-3 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <div>
+            <div class="font-display font-bold text-sm text-white">Project Inquiry Received!</div>
+            <div class="font-mono text-xs text-neutral-400">FAK EDITZ will contact you within 24 hours.</div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- JAVASCRIPT CONTROLLERS -->
+    <!-- ============================================ -->
+    <script>
+        // 1. Initialize Lenis Smooth Scroll
+        let lenis;
+        try {
+            lenis = new Lenis({
+                duration: 1.2,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smoothWheel: true,
+                smoothTouch: false
+            });
+
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+        } catch (e) {
+            console.warn("Smooth scroll fallback active:", e);
+        }
+
+        // 2. Custom Magnetic Cursor
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorFollower = document.getElementById('cursor-follower');
+
+        if (window.innerWidth > 1024) {
+            window.addEventListener('mousemove', (e) => {
+                cursorDot.style.left = `${e.clientX}px`;
+                cursorDot.style.top = `${e.clientY}px`;
+                
+                cursorFollower.animate({
+                    left: `${e.clientX}px`,
+                    top: `${e.clientY}px`
+                }, { duration: 400, fill: "forwards" });
+            });
+
+            document.querySelectorAll('a, button, input, textarea, select, .project-card, .glass-card').forEach(item => {
+                item.addEventListener('mouseenter', () => {
+                    cursorFollower.style.width = '60px';
+                    cursorFollower.style.height = '60px';
+                    cursorFollower.style.backgroundColor = 'rgba(245, 158, 11, 0.12)';
+                    cursorFollower.style.borderColor = 'rgba(245, 158, 11, 0.8)';
+                });
+                item.addEventListener('mouseleave', () => {
+                    cursorFollower.style.width = '34px';
+                    cursorFollower.style.height = '34px';
+                    cursorFollower.style.backgroundColor = 'transparent';
+                    cursorFollower.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+                });
+            });
+        }
+
+        // 3. Ambient Motion Canvas Particles (Film dust/sparks)
+        const canvas = document.getElementById('ambient-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = -Math.random() * 0.6 - 0.2; // drifting up
+                this.opacity = Math.random() * 0.6 + 0.1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.y < 0) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(245, 158, 11, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            const count = Math.floor(window.innerWidth / 25);
+            for (let i = 0; i < count; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particlesArray.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 4. Scroll Header & Progress Bar
+        const mainNav = document.getElementById('main-nav');
+        const scrollProgressBar = document.getElementById('scroll-progress');
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            scrollProgressBar.style.width = scrolled + '%';
+
+            if (winScroll > 60) {
+                mainNav.classList.add('bg-[#050507]/85', 'backdrop-blur-xl', 'border-b', 'border-white/5', 'shadow-2xl', 'py-3.5');
+                mainNav.classList.remove('py-5');
+            } else {
+                mainNav.classList.remove('bg-[#050507]/85', 'backdrop-blur-xl', 'border-b', 'border-white/5', 'shadow-2xl', 'py-3.5');
+                mainNav.classList.add('py-5');
+            }
+        });
+
+        // 5. Hero Timecode Simulator
+        const timecodeEl = document.getElementById('hero-timecode');
+        if (timecodeEl) {
+            let frames = 18;
+            let seconds = 22;
+            let minutes = 4;
+            setInterval(() => {
+                frames++;
+                if (frames >= 60) {
+                    frames = 0;
+                    seconds++;
+                }
+                if (seconds >= 60) {
+                    seconds = 0;
+                    minutes++;
+                }
+                timecodeEl.textContent = `00:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}:${String(frames).padStart(2,'0')}`;
+            }, 1000 / 60);
+        }
+
+        // 6. Mobile Menu Toggle
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+        let menuOpen = false;
+
+        mobileToggle.addEventListener('click', () => {
+            menuOpen = !menuOpen;
+            if (menuOpen) {
+                mobileMenu.classList.remove('opacity-0', 'pointer-events-none');
+                mobileMenu.classList.add('opacity-100', 'pointer-events-auto');
+                menuIcon.classList.remove('fa-bars-staggered');
+                menuIcon.classList.add('fa-xmark');
+            } else {
+                mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+                mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
+                menuIcon.classList.add('fa-bars-staggered');
+                menuIcon.classList.remove('fa-xmark');
+            }
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                menuOpen = false;
+                mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+                mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
+                menuIcon.classList.add('fa-bars-staggered');
+                menuIcon.classList.remove('fa-xmark');
+            });
+        });
+
+        // 7. Portfolio Filter System
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const projectCards = document.querySelectorAll('.project-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-amber-500', 'text-black');
+                    b.classList.add('text-neutral-400');
+                });
+                btn.classList.add('active', 'bg-amber-500', 'text-black');
+                btn.classList.remove('text-neutral-400');
+
+                const filter = btn.getAttribute('data-filter');
+
+                projectCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.style.display = 'block';
+                        card.animate([
+                            { opacity: 0, transform: 'scale(0.96)' },
+                            { opacity: 1, transform: 'scale(1)' }
+                        ], { duration: 300, fill: 'forwards' });
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // 8. Dynamic Modal System for Video Projects
+        const projectData = {
+            'featured': {
+                title: 'FAK EDITZ // OFFICIAL SHOWREEL 2026',
+                badge: '4K MASTER REEL',
+                img: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1600&q=80',
+                desc: 'A complete compilation of our best cinematic edits, commercial reels, velocity gaming syncs, and viral short-form transformations.'
+            },
+            'cyber': {
+                title: 'CYBER CITY // 2099 CINEMATIC TRAILER',
+                badge: 'VFX / 3D CAMERA',
+                img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=80',
+                desc: 'Futuristic sci-fi trailer edit with heavy neon grading, screen glitches, laser impact foley, and dynamic 3D camera tracking.'
+            },
+            'interstellar': {
+                title: 'COSMIC ODYSSEY: BEYOND',
+                badge: 'CINEMATIC 4K',
+                img: 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Awe-inspiring deep space journey edit. Mastered orchestral audio, subtle film grain LUT, and poetic rhythm.'
+            },
+            'gym': {
+                title: 'RELENTLESS MOTIVATION (2.4M VIEWS)',
+                badge: 'SHORT-FORM VIRAL',
+                img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80',
+                desc: 'High retention 9:16 format vertical edit featuring kinetic typography, bass drop zooms, and custom sound design.'
+            },
+            'valorant': {
+                title: 'VANDAL FLOW // CLUTCH MONTAGE',
+                badge: 'GAMING MONTAGE',
+                img: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Twixtor slow-motion curve mapping, sniper kill sync, chromatic aberration flashes, and bass impact hits.'
+            },
+            'drift': {
+                title: 'MIDNIGHT TOKYO DRIFT PHONK',
+                badge: 'PHONK / JDM',
+                img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Car phonk edit with screen shakes, tire screech foley, night camera grain, and retro VHS scanline passes.'
+            },
+            'oppenheimer': {
+                title: 'NOW I AM BECOME DEATH',
+                badge: 'EMOTIONAL FILM STUDY',
+                img: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Intense psychological film montage utilizing sudden audio dropouts, ticking clock leitmotifs, and dramatic lighting.'
+            },
+            'travel': {
+                title: 'TROPICAL PARADISE // BALI CINEMATIC',
+                badge: 'TRAVEL / REELS',
+                img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+                desc: 'Warm golden-hour color grading, hyperlapse zoom-through transitions, drone speed-ramps, and lush nature audio.'
+            }
+        };
+
+        const modal = document.getElementById('project-modal');
+        const modalImg = document.getElementById('modal-image');
+        const modalTitle = document.getElementById('modal-title');
+        const modalHeading = document.getElementById('modal-heading');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalBadge = document.getElementById('modal-badge');
+
+        function openModal(projectId) {
+            const data = projectData[projectId] || projectData['featured'];
+            modalImg.src = data.img;
+            modalTitle.textContent = data.title;
+            modalHeading.textContent = data.title;
+            modalDesc.textContent = data.desc;
+            modalBadge.textContent = data.badge;
+
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100', 'pointer-events-auto');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.classList.remove('opacity-100', 'pointer-events-auto');
+            document.body.style.overflow = '';
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // 9. Animated Counter on Scroll into view
+        const counters = document.querySelectorAll('.counter');
+        let countersTriggered = false;
+
+        function runCounters() {
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const duration = 1800;
+                const increment = target / (duration / 30);
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        counter.textContent = target;
+                        clearInterval(timer);
+                    } else {
+                        counter.textContent = Math.ceil(current);
+                    }
+                }, 30);
+            });
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !countersTriggered) {
+                    countersTriggered = true;
+                    runCounters();
+                }
+            });
+        }, { threshold: 0.4 });
+
+        const statsSection = document.getElementById('about');
+        if (statsSection) observer.observe(statsSection);
+
+        // 10. Contact Form Submission
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const originalHTML = btn.innerHTML;
+            
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>ENCRYPTING & SENDING...</span>`;
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = `<i class="fa-solid fa-check"></i> <span>SENT SUCCESSFULLY</span>`;
+                btn.classList.remove('bg-amber-500');
+                btn.classList.add('bg-emerald-500', 'text-white');
+
+                // Trigger Toast
+                const toast = document.getElementById('toast');
+                toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+                toast.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+
+                setTimeout(() => {
+                    toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+                    toast.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+                    btn.innerHTML = originalHTML;
+                    btn.classList.add('bg-amber-500');
+                    btn.classList.remove('bg-emerald-500', 'text-white');
+                    btn.disabled = false;
+                    document.getElementById('contact-form').reset();
+                }, 4000);
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
